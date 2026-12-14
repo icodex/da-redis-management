@@ -1,25 +1,22 @@
-#!/usr/local/bin/php -c/usr/local/directadmin/plugins/redis_management/php/php.ini
+#!/usr/local/bin/php -nc /usr/local/directadmin/plugins/redis_management/php/php.ini
 
 <?php
 require_once dirname(__DIR__) . '/php/bootstrap.php';
 
 $redisController = new \DirectAdmin\RedisManagement\Controllers\RedisController;
 
-if(isset($_GET['timestamp']) && $_GET['timestamp'] && ctype_digit($_GET['timestamp']))
-{
-    $username   = getenv('USERNAME');
+$requestMethod = getenv('REQUEST_METHOD');
+if (!is_string($requestMethod) || strtoupper($requestMethod) !== 'POST'
+    || !isset($_POST['PORT']) || !ctype_digit((string) $_POST['PORT'])) {
+    echo '<p>Invalid request. <a href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
+} else {
+    $username = getenv('USERNAME');
+    $port = (string) $_POST['PORT'];
 
-    if($redisController->deleteInstance($username))
-    {
-        echo '<p>Redis instance is succesfully deleted. <a class="btn btn-primary" href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
+    if ($redisController->deleteInstance($username, $port)) {
+        echo '<p>Redis instance deleted. <a href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
+    } else {
+        echo '<p>Redis instance could not be deleted. Check the server logs and plugin configuration. <a href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
     }
-    else
-    {
-        echo '<p>Redis instance is not deleted, due to an unkown error. <a class="btn btn-primary" href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
-    }
-}
-else
-{
-    echo '<p>Invalid request. <a class="btn btn-primary" href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
 }
 ?>

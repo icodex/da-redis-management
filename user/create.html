@@ -1,4 +1,4 @@
-#!/usr/local/bin/php -c/usr/local/directadmin/plugins/redis_management/php/php.ini
+#!/usr/local/bin/php -nc /usr/local/directadmin/plugins/redis_management/php/php.ini
 
 <?php
 require_once dirname(__DIR__) . '/php/bootstrap.php';
@@ -6,17 +6,14 @@ require_once dirname(__DIR__) . '/php/bootstrap.php';
 $redisController = new \DirectAdmin\RedisManagement\Controllers\RedisController;
 
 $username = getenv('USERNAME');
+$requestMethod = getenv('REQUEST_METHOD');
 
-if($redisController->checkUserLimit($username))
-{
-    echo '<p>The maximum number of creations has been reached. <a class="btn btn-primary" href="/CMD_PLUGINS/redis_management">Back to list</a></p>';
-}
-elseif($redisController->createInstance($username))
-{
-    echo '<p>Redis instance is succesfully created. <a class="btn btn-primary" href="/CMD_PLUGINS/redis_management">Back to list</a></p>';
-}
-else
-{
-    echo '<p>Redis instance is not created, due to an unkown error. <a class="btn btn-primary" href="/CMD_PLUGINS/redis_management">Back to list</a></p>';
+if (!is_string($requestMethod) || strtoupper($requestMethod) !== 'POST'
+    || !isset($_POST['CREATE']) || $_POST['CREATE'] !== '1') {
+    echo '<p>Invalid request. <a href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
+} elseif ($redisController->createInstance($username)) {
+    echo '<p>Redis instance created. <a href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
+} else {
+    echo '<p>Redis instance could not be created. Check the server logs and plugin configuration. <a href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
 }
 ?>

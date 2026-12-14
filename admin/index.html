@@ -1,4 +1,4 @@
-#!/usr/local/bin/php -c/usr/local/directadmin/plugins/redis_management/php/php.ini
+#!/usr/local/bin/php -nc /usr/local/directadmin/plugins/redis_management/php/php.ini
 
 <?php
 require_once dirname(__DIR__) . '/php/bootstrap.php';
@@ -9,23 +9,26 @@ $instanceData = $redisController->getInstances();
 
 if($instanceData)
 {
-    echo '<table class="table table-hover">
-    <thead>
-    <tr class="table-row">
-        <td width="auto">User</td>
-        <td width="auto">Socket</td>
-        <td width="auto">Created</td>
-    </tr>
-    </thead>
-    <tbody>';
+    echo '<table class="list table-highlight" cellpadding="3" cellspacing="1">
+    <tbody>
+    <tr>
+        <td class="listtitle">User</td>
+        <td class="listtitle">Host</td>
+        <td class="listtitle">Port</td>
+        <td class="listtitle">Created</td>
+    </tr>';
 
     foreach($instanceData as $user => $instances)
     {
-        echo '<tr class="table-row">
-            <td><a href="/CMD_SHOW_USER?user='.$user.'">'.$user.'</a></td>
-            <td>'.$instances['socket'].'</td>
-            <td>'.date('d-m-Y H:i', $instances['created']).'</td>
-        </tr>';
+        foreach($instances as $instance)
+        {
+            echo '<tr>
+                <td valign="top" class="list"><a href="/CMD_SHOW_USER?user='.$user.'">'.$user.'</a></td>
+                <td valign="top" class="list">127.0.0.1</td>
+                <td valign="top" class="list">'.$instance['port'].'</td>
+                <td valign="top" class="list">'.date('d-m-Y H:i', $instance['created']).'</td>
+            </tr>';
+        }
     }
 
     echo '</tbody></table>';
@@ -34,3 +37,4 @@ else
 {
     echo '<p>No redis instances created yet.</p>';
 }
+?>

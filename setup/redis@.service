@@ -1,19 +1,19 @@
 [Unit]
 Description=Redis instance %i
 After=network.target
-Requires=redis-server.service
-Before=redis-server.service
-BindsTo=redis-server.service
 
 [Service]
-Type=notify
-ExecStartPre=mkdir -p /home/%i/redis
-ExecStart=/usr/bin/redis-server /etc/redis/redis-%i.conf --supervised systemd --daemonize no
-ExecStop=/usr/libexec/redis-shutdown redis-server@%i
-User=%i
-Group=%i
-RuntimeDirectory=redis
-RuntimeDirectoryMode=0755
+Type=simple
+User=redis
+Group=redis
+ExecStart=/usr/bin/redis-server /etc/redis/instances/%i.conf
+Restart=on-failure
+RestartSec=2s
+LimitNOFILE=65535
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/redis/instances/%i
 
 [Install]
-WantedBy=redis-server.service
+WantedBy=multi-user.target

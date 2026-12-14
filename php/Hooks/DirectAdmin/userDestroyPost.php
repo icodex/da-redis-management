@@ -1,4 +1,4 @@
-#!/usr/local/bin/php -c/usr/local/directadmin/plugins/redis_management/php/php.ini
+#!/usr/local/bin/php -nc /usr/local/directadmin/plugins/redis_management/php/php.ini
 <?php
 require_once dirname(dirname(dirname(__DIR__))) . '/php/bootstrap.php';
 

@@ -9,11 +9,14 @@
 return [
     'plugin' => [
         'dataFile'  => 'data/instances.json',
-        'path' => 'tmp',
+        'startPort' => 7001,
+        'dataUser'  => 'redis',
+        'dataGroup' => 'redis',
     ],
     'redis' => [
         'user'      => 'redis',
         'group'     => 'redis',
         'configDir' => '/etc/redis/instances',
+        'dataDir'   => '/var/lib/redis/instances',
     ],
 ];

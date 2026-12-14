@@ -15,9 +15,16 @@
  */
 
 return [
+    'plugin' => [
+        'dataFile'  => 'data/instances.json',
+        'startPort' => 7001,
+        'dataUser'  => 'redis',
+        'dataGroup' => 'redis',
+    ],
     'redis' => [
-        'user'      => 'myRedisUser',
-        'group'     => 'myRedisGroup',
-        'dataDir'   => '/home/redis',
+        'user'      => 'redis',
+        'group'     => 'redis',
+        'configDir' => '/etc/redis/instances',
+        'dataDir'   => '/var/lib/redis/instances',
     ],
 ];
