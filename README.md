@@ -16,7 +16,7 @@ These versions follow the platform support matrix published in the [DirectAdmin 
 
 ## Installation
 
-This project keeps the standard DirectAdmin plugin layout: `plugin.conf`, `admin/`, `user/`, `hooks/`, and `scripts/`. To install through Plugin Manager, upload `redis_management.tar.gz` with `plugin.conf` at the archive root and the archive filename matching the plugin ID (`redis_management`). The installer derives the plugin directory from its own location instead of assuming a fixed path. The manager's install lifecycle runs `scripts/install.sh`, which installs the OS dependencies and configures the service before setting plugin permissions and registering the user deletion hook.
+This project keeps the standard DirectAdmin plugin layout: `plugin.conf`, `admin/`, `user/`, `hooks/`, and `scripts/`. To install through Plugin Manager, upload `redis_management.tar.gz` with `plugin.conf` at the archive root and the archive filename matching the plugin ID (`redis_management`). The supported installation path is `/usr/local/directadmin/plugins/redis_management`. The PHP CLI at `/usr/local/bin/php` must include POSIX for the deletion hook. Use a trusted root-owned release. Only `/usr/local/directadmin` and `/usr/local/directadmin/plugins` may also belong to the panel account `diradmin`. Neither these directories nor plugin code may be group- or other-writable. Do not change ownership of the shared panel directories to install this plugin. The manager's install lifecycle runs `scripts/install.sh`, which installs the OS dependencies and configures the service before setting plugin permissions and registering the user deletion hook.
 
 For a manual install, copy this modified project directory to `/usr/local/directadmin/plugins/redis_management` and run:
 
@@ -25,7 +25,7 @@ cd /usr/local/directadmin/plugins/redis_management
 bash scripts/install.sh
 ```
 
-For the target environment used for this update, the server is Debian 12 with DirectAdmin 1.717 and PHP CLI 8.3.37. The package must be built from this modified desktop directory; cloning the original GitHub repository will fetch the unmodified upstream version.
+For upgrades, first back up `data/`, `php/Config/local.php` (if present), Redis configuration and instance data, and the existing DirectAdmin `scripts/custom/user_destroy_post.sh` (if present). Preserve runtime data when deploying trusted code. If the installer detects an old invocation of `userDestroyPost.php` in that shared hook, review it and remove only the old Redis call; do not replace the shared hook or change its ownership. Rerun the installer: it registers `hooks/user_destroy_post.sh` inside this plugin, not in the shared script. If an old index is owned by root, verify that `data/instances.json` is the expected regular file, not a link, then restore owner/group `redis:redis` and mode `0600`. Never reset the index to fix permissions.
 
 `setup/install.sh` can also be run directly when only system dependencies and the Redis systemd instance template need to be installed. On Debian/Ubuntu, APT is skipped if Redis and sudo are already available; otherwise the installer waits up to 120 seconds for the package-manager lock and exits with a diagnostic if it remains busy. It never deletes dpkg lock files or kills package-manager processes.
 
@@ -52,5 +52,7 @@ bash scripts/install.sh
 - Admin and user plugin pages run as the dedicated `redis` account so they can read the private instance index without making its stored passwords world-readable.
 - Redis service actions run through `sudo -n` with a dedicated set of systemd commands.
 - Instance passwords are generated with PHP's cryptographically secure random functions.
-- Instance create and delete actions use POST requests; ports and usernames are validated before service or filesystem operations.
+- Create and delete forms use POST and 15-minute signed tokens bound to the DirectAdmin username, action and port. Refresh the user page if a form has expired.
+- Create, delete and account cleanup share a single index lock. Start waits for a systemd-ready Redis build (`--supervised systemd`); service failures are logged to `logs/php-error.log`.
+- Run `php tests/controller.php` on Linux for the offline controller regression suite (temporary fixtures, no sudo or real Redis services). Also test one create/delete and a disposable DirectAdmin account deletion on staging before upgrading production.
 - Keep the plugin's JSON data file and Redis configuration files protected from other users. The UI displays each instance password to its DirectAdmin account owner.

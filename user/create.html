@@ -1,16 +1,25 @@
-#!/usr/local/bin/php -nc /usr/local/directadmin/plugins/redis_management/php/php.ini
+#!/usr/local/bin/php -c/usr/local/directadmin/plugins/redis_management/php/php.ini
 
 <?php
 require_once dirname(__DIR__) . '/php/bootstrap.php';
 
-$redisController = new \DirectAdmin\RedisManagement\Controllers\RedisController;
-
 $username = getenv('USERNAME');
-$requestMethod = getenv('REQUEST_METHOD');
-
-if (!is_string($requestMethod) || strtoupper($requestMethod) !== 'POST'
-    || !isset($_POST['CREATE']) || $_POST['CREATE'] !== '1') {
+$token = $_POST['TOKEN'] ?? null;
+if (!is_string($username) || preg_match('/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,31}$/D', $username) !== 1
+    || getenv('REQUEST_METHOD') !== 'POST' || ($_POST['CREATE'] ?? null) !== '1'
+    || !is_string($token) || $token === '') {
     echo '<p>Invalid request. <a href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
+    return;
+}
+
+try {
+    $redisController = new \DirectAdmin\RedisManagement\Controllers\RedisController;
+    $valid = $redisController->isValidActionToken($username, 'create', '', $token);
+} catch (\Throwable $e) {
+    $valid = false;
+}
+if ($valid !== true) {
+    echo '<p>Request could not be verified. <a href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
 } elseif ($redisController->createInstance($username)) {
     echo '<p>Redis instance created. <a href="/CMD_PLUGINS/redis_management">Back to list</a>.</p>';
 } else {

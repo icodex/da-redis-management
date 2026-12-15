@@ -1,11 +1,20 @@
-#!/usr/local/bin/php -nc /usr/local/directadmin/plugins/redis_management/php/php.ini
+#!/usr/local/bin/php -c/usr/local/directadmin/plugins/redis_management/php/php.ini
 
 <?php
 require_once dirname(__DIR__) . '/php/bootstrap.php';
 
-$redisController = new \DirectAdmin\RedisManagement\Controllers\RedisController;
+// DirectAdmin authorizes the admin route; never take identity from request fields.
+$username = getenv('USERNAME');
+if (!is_string($username) || preg_match('/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,31}$/D', $username) !== 1) {
+    echo '<p>Invalid DirectAdmin account.</p>';
+    return;
+}
 
-$instanceData = $redisController->getInstances();
+$redisController = new \DirectAdmin\RedisManagement\Controllers\RedisController;
+$instanceData = $redisController->getAllInstances();
+$escape = static function ($value) {
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
 
 if($instanceData)
 {
@@ -22,11 +31,12 @@ if($instanceData)
     {
         foreach($instances as $instance)
         {
+            $userUrl = '/CMD_SHOW_USER?user=' . rawurlencode((string) $user);
             echo '<tr>
-                <td valign="top" class="list"><a href="/CMD_SHOW_USER?user='.$user.'">'.$user.'</a></td>
+                <td valign="top" class="list"><a href="' . $escape($userUrl) . '">' . $escape($user) . '</a></td>
                 <td valign="top" class="list">127.0.0.1</td>
-                <td valign="top" class="list">'.$instance['port'].'</td>
-                <td valign="top" class="list">'.date('d-m-Y H:i', $instance['created']).'</td>
+                <td valign="top" class="list">' . $escape($instance['port']) . '</td>
+                <td valign="top" class="list">' . $escape(date('d-m-Y H:i', (int) $instance['created'])) . '</td>
             </tr>';
         }
     }

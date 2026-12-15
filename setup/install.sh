@@ -65,28 +65,8 @@ install -d -o redis -g redis -m 0750 /etc/redis/instances
 install -d -o redis -g redis -m 0750 /var/lib/redis/instances
 install -d -o root -g root -m 0755 "$SYSTEMD_DIR" /usr/local/sbin
 
-cat > "$SYSTEMD_DIR/redis@.service" <<UNIT
-[Unit]
-Description=Redis instance %i
-After=network.target
-
-[Service]
-Type=simple
-User=redis
-Group=redis
-ExecStart=$redis_server /etc/redis/instances/%i.conf
-Restart=on-failure
-RestartSec=2s
-LimitNOFILE=65535
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=full
-ProtectHome=true
-ReadWritePaths=/var/lib/redis/instances/%i
-
-[Install]
-WantedBy=multi-user.target
-UNIT
+sed "s|^ExecStart=/usr/bin/redis-server |ExecStart=$redis_server |" \
+    "$PLUGIN_DIR/setup/redis@.service" > "$SYSTEMD_DIR/redis@.service"
 chmod 0644 "$SYSTEMD_DIR/redis@.service"
 
 cat > "$HELPER_FILE" <<HELPER
